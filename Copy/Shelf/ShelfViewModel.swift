@@ -587,6 +587,23 @@ final class ShelfViewModel {
         return true
     }
 
+    /// Leave Shift-Return on non-file cards to the existing paste behavior.
+    func pasteSelectedPaths() -> Bool {
+        let picked = orderedSelectedItems
+        guard picked.contains(where: { $0.kind == .file }) else { return false }
+        guard picked.allSatisfy({ $0.kind == .file }) else {
+            HUD.show("Select only files or folders")
+            return true
+        }
+        guard let paths = try? store.filePathText(for: picked) else {
+            HUD.show("File path unavailable")
+            return true
+        }
+        Haptics.confirm()
+        onPasteMultiple?(paths)
+        return true
+    }
+
     func pasteSelection(plain: Bool) {
         let picked = orderedSelectedItems
         if picked.count <= 1 {
