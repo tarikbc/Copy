@@ -112,6 +112,7 @@ On first launch, Copy asks for Accessibility access (to paste for you) and, on m
 | <kbd>⌘V</kbd> | Paste the selection |
 | <kbd>⏎</kbd> | Paste selected card |
 | <kbd>⌥⏎</kbd> | Paste as plain text |
+| <kbd>⇧⏎</kbd> | Paste selected files and folders as full paths, one per line |
 | <kbd>Space</kbd> | Preview selected card |
 | <kbd>1</kbd>–<kbd>9</kbd> | Quick-paste the Nth card |
 | <kbd>⌘1</kbd>–<kbd>⌘9</kbd> | Switch to history / pinboard tab |

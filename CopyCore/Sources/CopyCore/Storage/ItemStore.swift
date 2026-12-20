@@ -126,6 +126,41 @@ public struct ItemStore {
         }
     }
 
+    /// Reconstruct the original paths without requiring the files to still exist.
+    public func filePathText(for items: [ClipItem]) throws -> String? {
+        guard !items.isEmpty else { return nil }
+        var groups: [String] = []
+        for item in items {
+            guard item.kind == .file, let id = item.id else { return nil }
+            let files = try representations(forItemID: id).filter { $0.uti == "public.file-url" }
+            guard !files.isEmpty else { return nil }
+
+            // Foundation can store either escaped URLs or literal file-system bytes.
+            // Use the capture hash to avoid interpreting a literal # or %20 as URL syntax.
+            let decoded = files.compactMap { rep -> String? in
+                guard let url = URL(dataRepresentation: rep.data, relativeTo: nil),
+                      url.isFileURL else { return nil }
+                return url.path
+            }
+            func matches(_ paths: [String]) -> Bool {
+                paths.count == files.count &&
+                    BlobStore.key(for: Data(paths.joined(separator: "\n").utf8)) == item.contentHash
+            }
+            if matches(decoded) {
+                groups.append(contentsOf: decoded)
+            } else {
+                let literal = files.compactMap { rep -> String? in
+                    guard let text = String(data: rep.data, encoding: .utf8),
+                          text.hasPrefix("file:///") else { return nil }
+                    return URL(fileURLWithPath: String(text.dropFirst("file://".count)), isDirectory: true).path
+                }
+                guard matches(literal) else { return nil }
+                groups.append(contentsOf: literal)
+            }
+        }
+        return groups.joined(separator: "\n")
+    }
+
     /// A self-contained archive snapshot of one item (every field plus its representation
     /// bytes), in the same shape `importArchived` consumes. The app captures this before
     /// deleting an item so a later undo can re-insert it faithfully. Kept in CopyCore

@@ -147,6 +147,10 @@ final class AppCoordinator {
             // keep Shift/Option/Control significant so e.g. the shelf's ⇧⌘V hotkey
             // never falls through to the plain ⌘V paste action below.
             let shortcutModifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+            if shortcutModifiers == .shift, event.keyCode == 36 || event.keyCode == 76,
+               viewModel.pasteSelectedPaths() {
+                return true
+            }
             switch event.keyCode {
             case 123: // left arrow
                 viewModel.moveSelection(-1)
