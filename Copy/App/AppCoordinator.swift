@@ -74,6 +74,14 @@ final class AppCoordinator {
             }
             return host
         }
+        controller.onWillShow = { [weak self] in
+            guard let viewModel = self?.shelfViewModel else { return }
+            if let first = viewModel.items.first { viewModel.selection.click(first.uuid) }
+            if let scrollView = viewModel.cardSweep.scrollView {
+                scrollView.contentView.scroll(to: .zero)
+                scrollView.reflectScrolledClipView(scrollView.contentView)
+            }
+        }
         controller.onDidHide = { [weak self] in
             self?.shelfViewModel.clearTransientState()
         }
