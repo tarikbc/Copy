@@ -169,6 +169,7 @@ final class ShelfPanelController: NSObject, NSWindowDelegate {
     /// being edited (or anywhere, when none is), so the owner can end search editing.
     var onClickOutsideTextField: (() -> Void)?
     private var lastPressureStage = 0
+    var onWillShow: (() -> Void)?
     var onDidHide: (() -> Void)?
 
     private let makeContent: () -> NSView
@@ -256,6 +257,7 @@ final class ShelfPanelController: NSObject, NSWindowDelegate {
         let frame = ShelfLayout.frame(visibleFrame: screen.visibleFrame, height: currentShelfHeight, floating: floatingShelf)
         let panel = self.panel ?? makePanel()
         self.panel = panel
+        onWillShow?()
 
         // Cancel any in-flight close: invalidate its completion token and drop the guard so
         // re-summoning mid-close animates straight back in.
